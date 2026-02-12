@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Chat Room</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #loginScreen {
+      width: 90%;
+      max-width: 400px;
+      padding: 40px 30px;
+      background: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #1c1e21;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #65676b;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #4b4f56;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      background: #f5f6f7;
+      border: 1px solid #dddfe2;
+      color: #1c1e21;
+      border-radius: 8px;
+      outline: none;
+      font-size: 15px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #1877f2;
+      background: #fff;
+    }
+
+    button.primary-btn {
+      width: 100%;
+      padding: 12px;
+      background: #1877f2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.primary-btn:hover {
+      background: #166fe5;
+    }
+
+    #chatScreen {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      height: 90vh;
+      background: #fff;
+      flex-direction: column;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      #chatScreen {
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    .header {
+      padding: 15px 20px;
+      background: #1877f2;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .room-info h2 {
+      font-size: 18px;
+    }
+
+    .room-info p {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    #chatBox {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background: #e5ddd5;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .message.received {
+      align-self: flex-start;
+      background: #fff;
+      color: #1c1e21;
+      border-bottom-left-radius: 2px;
+    }
+
+    .message.sent {
+      align-self: flex-end;
+      background: #dcf8c6;
+      color: #1c1e21;
+      border-bottom-right-radius: 2px;
+    }
+
+    .message .sender {
+      font-size: 11px;
+      font-weight: bold;
+      color: #128c7e;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-area {
+      padding: 15px;
+      background: #f0f2f5;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #msgInput {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #dddfe2;
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .send-btn {
+      background: #1877f2;
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .send-btn:hover {
+      background: #166fe5;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <h1>Selamat Datang</h1>
+    <p class="subtitle">Masuk ke ruang obrolan privat Anda</p>
+    
+    <div class="input-group">
+      <label>NAMA PANGGILAN</label>
+      <input type="text" id="usernameInput" placeholder="anonymous">
+    </div>
+
+    <div class="input-group">
+      <label>KODE RUANGAN (PASSWORD)</label>
+      <input type="password" id="roomInput" placeholder="Masukkan kode rahasia">
+    </div>
+
+    <button class="primary-btn" onclick="enterChat()">MASUK CHAT</button>
+    <p style="margin-top: 20px; font-size: 12px; color: #888;">Gunakan kode yang sama dengan teman Anda untuk terhubung.</p>
+  </div>
+
+  <div id="chatScreen">
+    <div class="header">
+      <div class="room-info">
+        <h2 id="displayRoom">Nama Ruangan</h2>
+        <p id="displayUser">Sebagai: Anonim</p>
+      </div>
+      <button class="logout-btn" onclick="location.reload()">Keluar</button>
+    </div>
+
+    <div id="chatBox">
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="msgInput" placeholder="Ketik pesan..." onkeypress="handleKeyPress(event)">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "XXXXX",
+  authDomain: "XXXXX.firebaseapp.com",
+  databaseURL: "https://XXXXX-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "XXXXX",
+  storageBucket: "XXXXX.appspot.com",
+  messagingSenderId: "XXXXX",
+  appId: "XXXXX"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let currentRoom = "";
+    let username = "";
+
+    window.enterChat = function() {
+      username = document.getElementById("usernameInput").value.trim() || "Anonim";
+      currentRoom = document.getElementById("roomInput").value.trim();
+
+      if (!currentRoom) {
+        alert("Mohon masukkan Kode Ruangan!");
+        return;
+      }
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("chatScreen").style.display = "flex";
+      document.getElementById("displayRoom").textContent = "Ruang: " + currentRoom;
+      document.getElementById("displayUser").textContent = "Sebagai: " + username;
+
+      const roomRef = ref(db, 'rooms/' + btoa(currentRoom));
+      onChildAdded(roomRef, (data) => {
+        const msg = data.val();
+        displayMessage(msg);
+      });
+    };
+
+    window.sendMessage = function() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+
+      if (text === "" || !currentRoom) return;
+
+      const roomRef = ref(db, 'rooms/' + btoa(currentRoom));
+      push(roomRef, {
+        sender: username,
+        text: text,
+        timestamp: serverTimestamp()
+      });
+
+      input.value = "";
+    };
+
+    window.handleKeyPress = function(e) {
+      if (e.key === 'Enter') sendMessage();
+    };
+
+    function displayMessage(msg) {
+      const chatBox = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      
+      const isMe = msg.sender === username;
+      div.className = `message ${isMe ? 'sent' : 'received'}`;
+      
+      div.innerHTML = `
+        ${!isMe ? `<span class="sender">${msg.sender}</span>` : ''}
+        <div class="text">${escapeHTML(msg.text)}</div>
+      `;
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      const p = document.createElement('p');
+      p.textContent = str;
+      return p.innerHTML;
+    }
+  </script>
+
+</body>
+  </html>
